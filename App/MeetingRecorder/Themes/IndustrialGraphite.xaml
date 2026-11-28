@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Ścieżki pack URI są konieczne: względny Source wewnątrz zagnieżdżonego
+         słownika nie jest rozwiązywany przez WPF. Nazwy plików w pakiecie są małymi literami. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/MeetingRecorder;component/themes/colors.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MeetingRecorder;component/themes/brushes.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MeetingRecorder;component/themes/typography.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MeetingRecorder;component/themes/dimensions.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MeetingRecorder;component/themes/effects.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MeetingRecorder;component/themes/icons.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MeetingRecorder;component/themes/controls.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

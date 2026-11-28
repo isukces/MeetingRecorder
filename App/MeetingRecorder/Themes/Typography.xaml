@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=System.Runtime">
+    <FontFamily x:Key="AppFont.Base">Segoe UI</FontFamily>
+    <FontFamily x:Key="AppFont.Mono">Cascadia Mono, Consolas</FontFamily>
+    <system:Double x:Key="AppFontSize.Title">28</system:Double>
+    <system:Double x:Key="AppFontSize.Section">20</system:Double>
+    <system:Double x:Key="AppFontSize.PanelHeader">16</system:Double>
+    <system:Double x:Key="AppFontSize.Body">14</system:Double>
+    <system:Double x:Key="AppFontSize.Control">13</system:Double>
+    <system:Double x:Key="AppFontSize.Label">12</system:Double>
+    <system:Double x:Key="AppFontSize.Caption">11</system:Double>
+    <system:Double x:Key="AppFontSize.Value">28</system:Double>
+    <system:Double x:Key="AppFontSize.ValueCompact">20</system:Double>
+    <FontWeight x:Key="AppFontWeight.Medium">Medium</FontWeight>
+    <FontWeight x:Key="AppFontWeight.Normal">Normal</FontWeight>
+    <FontWeight x:Key="AppFontWeight.Light">Light</FontWeight>
+</ResourceDictionary>

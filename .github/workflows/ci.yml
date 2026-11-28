@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [ '**' ]
+    tags-ignore: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore App/MeetingRecorder.sln
+
+      - name: Build
+        run: dotnet build App/MeetingRecorder.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet run --project App/tests/MeetingRecorder.Tests/MeetingRecorder.Tests.csproj -c Release

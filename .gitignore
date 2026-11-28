@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+.vs/
+.vscode/
+.idea/
+node_modules/
+*.suo
+Install/Out/
+.roo/
+Knowledge/agent-settings.md
+*.user

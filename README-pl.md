@@ -1,0 +1,76 @@
+# MeetingRecorder
+
+[English](README.md) | Polski
+
+MeetingRecorder to lekka aplikacja desktopowa dla Windows, służąca do nagrywania dźwięku podczas spotkań online, wideokonferencji i rozmów głosowych (Microsoft Teams, Discord, Zoom, Google Meet i podobne). Nagrywa mikrofon i/lub wyjście systemowe przez WASAPI i zapisuje jeden plik — bez integracji z API komunikatorów.
+
+![Główne okno MeetingRecorder](Doc/main-screen.png)
+
+## Funkcje
+
+- Dwa niezależne źródła: **Mikrofon** (przechwytywanie WASAPI) i **Dźwięk systemowy** (WASAPI loopback).
+- Każde źródło można wyłączyć (`None`), wyciszyć oraz regulować niezależnym suwakiem wzmocnienia.
+- Wskaźniki poziomu w dBFS (−60…0 dBFS) z podświetleniem zielonym / żółtym / czerwonym, działające także przed rozpoczęciem nagrywania.
+- Sterowanie: Record, Pause, Resume, Stop, wraz z czasem trwania i wskaźnikiem stanu nagrywania.
+- Formaty wyjściowe: **WAV** (PCM 16-bit, 48 kHz, stereo) oraz **MP3** (enkoder Windows Media Foundation, 192 kbit/s).
+- Tryby trasowania: mikrofon w kanale lewym i dźwięk systemowy w prawym albo miks mono z ochroną przed przesterowaniem.
+- Automatyczne nazewnictwo plików: `Meeting_yyyy-MM-dd_HH-mm-ss.<ext>`.
+- Ustawienia (urządzenia, katalog docelowy, format, wzmocnienie, stan wyciszenia, geometria okna) zapisywane jako JSON w `%LocalAppData%\MeetingRecorder\`.
+- Nagrywanie strumieniowe do pliku — zużycie pamięci nie rośnie wraz z długością nagrania.
+
+## Wymagania
+
+- Windows 10 / 11 (x64)
+- .NET 10 SDK (patrz `global.json`)
+- Format MP3 wymaga enkodera MP3 Windows Media Foundation; gdy jest niedostępny, użyj WAV.
+
+## Budowanie
+
+```powershell
+dotnet build App/MeetingRecorder.sln
+```
+
+Publikacja samowystarczalnej wersji Windows x64:
+
+```powershell
+dotnet publish App/MeetingRecorder/MeetingRecorder.csproj -c Release -r win-x64 --self-contained true
+```
+
+## Testy
+
+Projekt testowy korzysta z xunit.v3 i uruchamia się jako runner in-process:
+
+```powershell
+dotnet run --project App/tests/MeetingRecorder.Tests/MeetingRecorder.Tests.csproj
+```
+
+## Instalator
+
+Instalator budowany jest narzędziem [Inno Setup 6](https://jrsoftware.org/isinfo.php). Najpierw opublikuj aplikację, a następnie skompiluj skrypt:
+
+```powershell
+dotnet publish App/MeetingRecorder/MeetingRecorder.csproj -c Release -r win-x64 --self-contained true
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" Install\MeetingRecorder.iss
+```
+
+Plik instalatora trafia do `Install/Out/MeetingRecorder-Setup-<wersja>.exe`.
+
+## Automatyczny release
+
+[Workflow Release](.github/workflows/release.yml) uruchamia się na GitHub Actions: przywraca zależności, buduje i testuje rozwiązanie, publikuje wersję self-contained, kompiluje instalator Inno Setup i publikuje go jako release na GitHubie.
+
+- Wypchnij tag, aby wywołać release: `git tag v1.26.1128.1 && git push origin v1.26.1128.1`
+- Albo uruchom workflow ręcznie z zakładki **Actions** (`workflow_dispatch`) i podaj tag.
+
+## Struktura projektu
+
+- `App/MeetingRecorder` — aplikacja WPF (MVVM): przechwytywanie audio, miksowanie, wskaźniki poziomu, zapis plików, ustawienia.
+- `App/tests/MeetingRecorder.Tests` — testy jednostkowe routera audio, kolejki próbek, zapisywacza plików, maszyny stanów nagrywania i ustawień.
+
+## Licencja
+
+MIT — zobacz [`LICENSE`](LICENSE).
+
+Copyright © Internet Sukces Piotr Stęclik.
+
+Projekt został w całości napisany przez sztuczną inteligencję, z użyciem agenta **Roo Code** oraz modeli **SOL** i **minimax-m3.1-flash**. Nie zawiera kodu pisanego ludzką ręką — człowiek awansował z autora kodu na recenzenta cudzych halucynacji.

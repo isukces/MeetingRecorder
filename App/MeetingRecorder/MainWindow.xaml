@@ -1,0 +1,56 @@
+<Window x:Class="MeetingRecorder.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:MeetingRecorder.Controls"
+        Title="Meeting Recorder"
+        Icon="/MeetingRecorder;component/Assets/AppIcon.png"
+        Width="680"
+        Height="900"
+        MinWidth="600"
+        MinHeight="640"
+        MaxWidth="1000"
+        Background="{StaticResource AppBrush.Window}"
+        Foreground="{StaticResource AppBrush.TextPrimary}"
+        FontFamily="{StaticResource AppFont.Base}"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="12">
+            <controls:RecordingControl DataContext="{Binding RecordingControl}" Margin="0,0,0,10" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <controls:AudioSourceControl DataContext="{Binding MicrophoneSource}" />
+                <controls:AudioSourceControl Grid.Column="2" DataContext="{Binding SpeakerSource}" />
+            </Grid>
+            <Grid Height="18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Border Width="1" Background="{StaticResource AppBrush.AccentPrimary}" HorizontalAlignment="Center"
+                        Opacity="{Binding MicrophoneSource.SignalOpacity}" />
+                <Border Grid.Column="1" Width="1" Background="{StaticResource AppBrush.StateWarning}" HorizontalAlignment="Center"
+                        Opacity="{Binding SpeakerSource.SignalOpacity}" />
+            </Grid>
+            <controls:AudioMixerControl DataContext="{Binding Mixer}" />
+            <Border Height="10" Width="1" Background="{StaticResource AppBrush.AccentPrimary}" HorizontalAlignment="Center" />
+            <controls:OutputFileControl DataContext="{Binding SavePanel}" />
+            <controls:NotificationBanner Margin="0,8,0,0" />
+            <Grid Margin="3,9,3,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource AppStyle.Secondary}" Text="{Binding RecordingControl.StatusText}"
+                           Foreground="{Binding RecordingControl.StatusBrush}" />
+                <TextBlock Grid.Column="1" Style="{StaticResource AppStyle.Secondary}" Text="{Binding SourceCountText}" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="2" Style="{StaticResource AppStyle.Secondary}" Text="WASAPI" />
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

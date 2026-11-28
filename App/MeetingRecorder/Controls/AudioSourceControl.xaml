@@ -1,0 +1,120 @@
+<UserControl x:Class="MeetingRecorder.Controls.AudioSourceControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:MeetingRecorder.Controls"
+             xmlns:devices="clr-namespace:MeetingRecorder.Audio.Devices">
+    <Border Style="{StaticResource AppStyle.Panel}">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="36" />
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="32" />
+                </Grid.ColumnDefinitions>
+                <Image Source="{Binding DeviceIcon}" Width="34" Height="36" />
+                <StackPanel Grid.Column="1" Margin="8,0" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource AppStyle.Heading}" Text="{Binding Title}" />
+                    <TextBlock Style="{StaticResource AppStyle.Secondary}" Text="{Binding Subtitle}" Margin="0,3,0,0" />
+                </StackPanel>
+                <ToggleButton Grid.Column="2"
+                              Width="32"
+                              Height="32"
+                              Padding="6"
+                              IsChecked="{Binding IsMuted}"
+                              IsEnabled="{Binding HasDevice}"
+                              ToolTip="Mute recorded signal"
+                              AutomationProperties.Name="Mute recorded signal">
+                    <Grid Width="18" Height="18">
+                        <Path Data="{Binding MuteIcon}"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                              StrokeThickness="1.5"
+                              Stretch="Uniform" />
+                        <Path Data="M1,1 L17,17" Stroke="{StaticResource AppBrush.StateError}" StrokeThickness="2">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                    </Grid>
+                </ToggleButton>
+            </Grid>
+            <ComboBox ItemsSource="{Binding Devices}"
+                      SelectedItem="{Binding SelectedDevice}"
+                      IsEnabled="{Binding CanChangeDevice}"
+                      Margin="0,10,0,10"
+                      AutomationProperties.Name="Audio device">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type devices:AudioDeviceInfo}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Name}"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding Name}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="DEFAULT"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource AppStyle.Secondary}">
+                                        <Setter Property="FontSize" Value="9" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="Margin" Value="8,0,0,0" />
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Grid Margin="0,0,0,5">
+                <TextBlock Text="SIGNAL LEVEL" Style="{StaticResource AppStyle.Secondary}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding LevelText}" Foreground="{Binding LevelBrush}" FontSize="15" HorizontalAlignment="Right" />
+            </Grid>
+            <controls:AudioLevelMeterView LevelDbfs="{Binding LevelDbfs}" Height="17" />
+            <UniformGrid Rows="1" Margin="0,3,0,0">
+                <TextBlock Text="−60" Style="{StaticResource AppStyle.Secondary}" />
+                <TextBlock Text="−48" Style="{StaticResource AppStyle.Secondary}" HorizontalAlignment="Center" />
+                <TextBlock Text="−36" Style="{StaticResource AppStyle.Secondary}" HorizontalAlignment="Center" />
+                <TextBlock Text="−24" Style="{StaticResource AppStyle.Secondary}" HorizontalAlignment="Center" />
+                <TextBlock Text="−12" Style="{StaticResource AppStyle.Secondary}" HorizontalAlignment="Center" />
+                <TextBlock Text="0" Style="{StaticResource AppStyle.Secondary}" HorizontalAlignment="Right" />
+            </UniformGrid>
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="35" />
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="43" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Gain" Style="{StaticResource AppStyle.Secondary}" VerticalAlignment="Center" />
+                <Slider Grid.Column="1"
+                        Minimum="0"
+                        Maximum="200"
+                        Value="{Binding GainPercent}"
+                        IsEnabled="{Binding HasDevice}"
+                        AutomationProperties.Name="Recording gain" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding GainText}"
+                           Style="{StaticResource AppStyle.Secondary}"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

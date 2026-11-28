@@ -1,0 +1,64 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Kolory muszą być widoczne w zakresie tego słownika: podczas parsowania BAML
+         wyszukiwanie StaticResource nie sięga do słowników nadrzędnych. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/MeetingRecorder;component/themes/colors.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <SolidColorBrush x:Key="AppBrush.Background" Color="{StaticResource AppColor.Background}" />
+    <SolidColorBrush x:Key="AppBrush.BackgroundDeep" Color="{StaticResource AppColor.BackgroundDeep}" />
+    <SolidColorBrush x:Key="AppBrush.SurfaceBase" Color="{StaticResource AppColor.SurfaceBase}" />
+    <SolidColorBrush x:Key="AppBrush.SurfaceRaised" Color="{StaticResource AppColor.SurfaceRaised}" />
+    <SolidColorBrush x:Key="AppBrush.SurfaceHover" Color="{StaticResource AppColor.SurfaceHover}" />
+    <SolidColorBrush x:Key="AppBrush.SurfacePressed" Color="{StaticResource AppColor.SurfacePressed}" />
+    <SolidColorBrush x:Key="AppBrush.SurfacePopup" Color="{StaticResource AppColor.SurfacePopup}" />
+    <SolidColorBrush x:Key="AppBrush.BorderDefault" Color="{StaticResource AppColor.BorderDefault}" />
+    <SolidColorBrush x:Key="AppBrush.BorderInteractive" Color="{StaticResource AppColor.BorderInteractive}" />
+    <SolidColorBrush x:Key="AppBrush.Separator" Color="{StaticResource AppColor.Separator}" />
+    <SolidColorBrush x:Key="AppBrush.TextPrimary" Color="{StaticResource AppColor.TextPrimary}" />
+    <SolidColorBrush x:Key="AppBrush.TextSecondary" Color="{StaticResource AppColor.TextSecondary}" />
+    <SolidColorBrush x:Key="AppBrush.TextMuted" Color="{StaticResource AppColor.TextMuted}" />
+    <SolidColorBrush x:Key="AppBrush.TextDisabled" Color="{StaticResource AppColor.TextDisabled}" />
+    <SolidColorBrush x:Key="AppBrush.TextOnAccent" Color="{StaticResource AppColor.TextOnAccent}" />
+    <SolidColorBrush x:Key="AppBrush.AccentPrimary" Color="{StaticResource AppColor.AccentPrimary}" />
+    <SolidColorBrush x:Key="AppBrush.AccentSecondary" Color="{StaticResource AppColor.AccentSecondary}" />
+    <SolidColorBrush x:Key="AppBrush.AccentAmber" Color="{StaticResource AppColor.AccentAmber}" />
+    <SolidColorBrush x:Key="AppBrush.AccentOrange" Color="{StaticResource AppColor.AccentOrange}" />
+    <SolidColorBrush x:Key="AppBrush.StateSuccess" Color="{StaticResource AppColor.StateSuccess}" />
+    <SolidColorBrush x:Key="AppBrush.StateInfo" Color="{StaticResource AppColor.StateInfo}" />
+    <SolidColorBrush x:Key="AppBrush.StateWarning" Color="{StaticResource AppColor.StateWarning}" />
+    <SolidColorBrush x:Key="AppBrush.StateError" Color="{StaticResource AppColor.StateError}" />
+    <SolidColorBrush x:Key="AppBrush.StateInactive" Color="{StaticResource AppColor.StateInactive}" />
+    <SolidColorBrush x:Key="AppBrush.Selection" Color="{StaticResource AppColor.AccentPrimary}" Opacity="0.14" />
+
+    <!-- Aliasy tokenów używanych przez komponenty przeniesione z prototypu UI.
+         Nazwy wskazują na istniejące tokeny, więc paleta pozostaje spójna z Industrial Graphite. -->
+    <SolidColorBrush x:Key="AppBrush.Text" Color="{StaticResource AppColor.TextPrimary}" />
+    <SolidColorBrush x:Key="AppBrush.Secondary" Color="{StaticResource AppColor.TextSecondary}" />
+    <SolidColorBrush x:Key="AppBrush.Border" Color="{StaticResource AppColor.BorderDefault}" />
+    <SolidColorBrush x:Key="AppBrush.Accent" Color="{StaticResource AppColor.AccentPrimary}" />
+    <SolidColorBrush x:Key="AppBrush.Green" Color="{StaticResource AppColor.StateSuccess}" />
+    <SolidColorBrush x:Key="AppBrush.Amber" Color="{StaticResource AppColor.StateWarning}" />
+    <SolidColorBrush x:Key="AppBrush.Red" Color="{StaticResource AppColor.StateError}" />
+    <SolidColorBrush x:Key="AppBrush.EdgeHighlight" Color="#1AFFFFFF" />
+    <LinearGradientBrush x:Key="AppBrush.Panel" StartPoint="0,0" EndPoint="0.2,1">
+        <GradientStop Color="{StaticResource AppColor.SurfaceTop}" Offset="0" />
+        <GradientStop Color="{StaticResource AppColor.SurfaceBottom}" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AppBrush.Raised" StartPoint="0,0" EndPoint="0.2,1">
+        <GradientStop Color="#505762" Offset="0" />
+        <GradientStop Color="#454B55" Offset="0.5" />
+        <GradientStop Color="#353B44" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AppBrush.Inset" StartPoint="0,0" EndPoint="0.2,1">
+        <GradientStop Color="#171B21" Offset="0" />
+        <GradientStop Color="#1B2027" Offset="0.5" />
+        <GradientStop Color="#252B33" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AppBrush.Window" StartPoint="0,0" EndPoint="0.2,1">
+        <GradientStop Color="#2C3139" Offset="0" />
+        <GradientStop Color="#272B33" Offset="0.5" />
+        <GradientStop Color="#22262D" Offset="1" />
+    </LinearGradientBrush>
+</ResourceDictionary>
