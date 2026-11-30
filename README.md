@@ -6,6 +6,18 @@ MeetingRecorder is a lightweight Windows desktop application for recording audio
 
 ![MeetingRecorder main window](Doc/main-screen.png)
 
+## What this program is not
+
+It is only an audio recorder, not a conferencing application:
+
+- It does not capture video or the screen — only audio from the microphone and/or the system output.
+- It is not a messenger: it does not make calls, does not join or control meetings, and does not exchange messages.
+- It does not add any processing to the audio — no noise removal, no mixing of participants, no transcripts.
+- Transcription (speech-to-text) is not implemented yet. It may be added in a future version, but no release date is planned so far.
+- It does not bypass any protection of the recorded application — it records only what Windows exposes through WASAPI.
+
+If you need a built-in recorder, use the one shipped with your conferencing tool (for example Discord or Teams). MeetingRecorder exists for the cases where the tool you use has no such feature, or where you prefer a separate, independent recording.
+
 ## Features
 
 - Two independent sources: **Microphone** (WASAPI capture) and **System Audio** (WASAPI loopback).
