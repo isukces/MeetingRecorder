@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using MeetingRecorder.Settings;
+using MeetingRecorder.Texts;
 
 namespace MeetingRecorder.Actions;
 
@@ -23,20 +24,20 @@ public sealed class AudioFileActions
 
         if (string.IsNullOrWhiteSpace(audioFilePath))
         {
-            error = "Nie znano ścieżki zapisanego pliku audio.";
+            error = ErrorTexts.UnknownAudioPath.Value;
             return false;
         }
 
         if (!File.Exists(audioFilePath))
         {
-            error = $"Plik nagrania nie istnieje: {audioFilePath}";
+            error = string.Format(ErrorTexts.AudioFileMissingPar.Value, audioFilePath);
             return false;
         }
 
         var folder = Path.GetDirectoryName(audioFilePath);
         if (string.IsNullOrWhiteSpace(folder))
         {
-            error = "Nie znano folderu zapisanego pliku audio.";
+            error = ErrorTexts.UnknownAudioFolder.Value;
             return false;
         }
 
@@ -58,7 +59,7 @@ public sealed class AudioFileActions
         }
         catch (Exception ex)
         {
-            error = $"Nie udało się otworzyć folderu: {ex.Message}";
+            error = string.Format(ErrorTexts.OpenFolderFailedPar.Value, ex.Message);
             return false;
         }
     }
@@ -77,7 +78,7 @@ public sealed class AudioFileActions
 
         if (action is null)
         {
-            error = "Nie skonfigurowano działania zewnętrznego.";
+            error = ErrorTexts.NoExternalActionConfigured.Value;
             return false;
         }
 
@@ -85,7 +86,7 @@ public sealed class AudioFileActions
         // jest sprawdzana bezpośrednio przed uruchomieniem programu.
         if (!File.Exists(audioFilePath))
         {
-            error = $"Plik nagrania nie istnieje: {audioFilePath}";
+            error = string.Format(ErrorTexts.AudioFileMissingPar.Value, audioFilePath);
             return false;
         }
 

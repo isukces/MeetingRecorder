@@ -39,7 +39,10 @@ public sealed class AudioFileActionsTests : IDisposable
 
         Assert.False(opened);
         Assert.NotNull(error);
-        Assert.Contains("nie istnieje", error);
+
+        // Treść komunikatu zależy od języka interfejsu, dlatego sprawdzane jest
+        // tylko wskazanie problematycznego pliku.
+        Assert.Contains(Path.GetFileName(_audioFilePath), error);
     }
 
     [Fact]
@@ -57,7 +60,7 @@ public sealed class AudioFileActionsTests : IDisposable
 
         Assert.False(started);
         Assert.NotNull(error);
-        Assert.Contains("nie istnieje", error);
+        Assert.Contains(Path.GetFileName(_audioFilePath), error);
     }
 
     [Fact]

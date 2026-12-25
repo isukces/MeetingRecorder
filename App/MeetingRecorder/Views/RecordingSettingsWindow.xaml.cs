@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using MeetingRecorder.Settings;
+using MeetingRecorder.Texts;
 using MeetingRecorder.ViewModels;
 using Microsoft.Win32;
 
@@ -24,7 +25,7 @@ public partial class RecordingSettingsWindow : Window
             return;
         }
 
-        var dialog = new OpenFolderDialog { Title = "Wybierz folder nagrań" };
+        var dialog = new OpenFolderDialog { Title = SettingsTexts.BrowseFolderTitle.Value };
         if (Directory.Exists(model.Folder))
         {
             dialog.InitialDirectory = model.Folder;
@@ -84,7 +85,8 @@ public partial class RecordingSettingsWindow : Window
         // The folder does not have to exist yet; the application creates it on its own.
         if (!OutputFolderService.TryEnsureExists(normalized, out var createError))
         {
-            ValidationMessage.Text = $"Nie udało się utworzyć folderu wyjściowego: {createError}";
+            var message = string.Format(SettingsTexts.CreateFolderFailedPar.Value, createError);
+            ValidationMessage.Text = message;
             return;
         }
 

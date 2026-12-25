@@ -3,13 +3,14 @@ using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using MeetingRecorder.Recording;
 using MeetingRecorder.Settings;
+using MeetingRecorder.Texts;
 
 namespace MeetingRecorder.ViewModels;
 
 /// <summary>
 ///     ViewModel of the routing mode: stereo placement or mono mix.
 /// </summary>
-public sealed class AudioMixerViewModel : INotifyPropertyChanged
+public sealed class AudioMixerViewModel : INotifyPropertyChanged, ITranslationAware
 {
     public AudioMixerViewModel(IRecordingService recordingService, AudioRoutingMode mode)
     {
@@ -76,7 +77,15 @@ public sealed class AudioMixerViewModel : INotifyPropertyChanged
 
     public bool IsStereo => !IsMono;
 
-    public string ChannelLabel => IsMono ? "MONO · 1 CH" : "STEREO · 2 CH";
+    public string ChannelLabel => IsMono
+        ? MixerTexts.ChannelCountMono.Value
+        : MixerTexts.ChannelCountStereo.Value;
+
+    /// <summary>Announces the change of the language to the bound texts.</summary>
+    public void RefreshTranslations()
+    {
+        OnPropertyChanged(nameof(ChannelLabel));
+    }
 
     /// <summary>Number of channels the recorded file will contain.</summary>
     public int ChannelCount => IsMono ? 1 : 2;

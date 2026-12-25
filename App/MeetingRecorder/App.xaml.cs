@@ -4,6 +4,7 @@ using MeetingRecorder.Audio.Devices;
 using MeetingRecorder.Errors;
 using MeetingRecorder.Recording;
 using MeetingRecorder.Settings;
+using MeetingRecorder.Texts;
 using MeetingRecorder.ViewModels;
 
 namespace MeetingRecorder;
@@ -16,6 +17,12 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Wszystkie teksty są podłączone do jednego posiadacza tłumaczeń, który
+        // pozwala zmienić język bez ponownego uruchamiania programu.
+        var translationService = new TranslationService();
+        TextRegistry.AttachAll(translationService);
+        TextProvider.Instance.Attach(translationService);
 
         var settingsService      = new SettingsService();
         var audioDeviceService   = new AudioDeviceService();
@@ -37,6 +44,7 @@ public partial class App : Application
             microphoneLevelMeter,
             speakerLevelMeter,
             errorHandler,
+            translationService,
             window.ShowSettings,
             window.ShowPostRecordingAction);
 

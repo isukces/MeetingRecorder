@@ -6,13 +6,14 @@ using MeetingRecorder.Audio;
 using MeetingRecorder.Audio.Devices;
 using MeetingRecorder.Recording;
 using MeetingRecorder.Settings;
+using MeetingRecorder.Texts;
 
 namespace MeetingRecorder.ViewModels;
 
 /// <summary>
 ///     ViewModel for a single audio source (microphone or system audio).
 /// </summary>
-public sealed class AudioSourceViewModel : INotifyPropertyChanged
+public sealed class AudioSourceViewModel : INotifyPropertyChanged, ITranslationAware
 {
     public AudioSourceViewModel(
         bool isMicrophone,
@@ -175,10 +176,21 @@ public sealed class AudioSourceViewModel : INotifyPropertyChanged
     }
 
     /// <summary>Title displayed above the device selector.</summary>
-    public string Title => _isMicrophone ? "MICROPHONE" : "SYSTEM AUDIO";
+    public string Title => _isMicrophone
+        ? SourceTexts.Microphone.Value
+        : SourceTexts.SystemAudio.Value;
 
     /// <summary>Technical description of the capture technology.</summary>
-    public string Subtitle => _isMicrophone ? "WASAPI Capture" : "WASAPI Loopback";
+    public string Subtitle => _isMicrophone
+        ? SourceTexts.Capture.Value
+        : SourceTexts.Loopback.Value;
+
+    /// <summary>Announces the change of the language to the bound texts.</summary>
+    public void RefreshTranslations()
+    {
+        OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(Subtitle));
+    }
 
     /// <summary>Vector illustration of the device type.</summary>
     public ImageSource DeviceIcon => FindResource<ImageSource>(_isMicrophone ? "Device.Microphone" : "Device.Speaker");

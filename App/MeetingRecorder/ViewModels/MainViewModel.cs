@@ -2,12 +2,14 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
+using iSukces.Translation;
 using MeetingRecorder.Actions;
 using MeetingRecorder.Audio;
 using MeetingRecorder.Audio.Devices;
 using MeetingRecorder.Errors;
 using MeetingRecorder.Recording;
 using MeetingRecorder.Settings;
+using MeetingRecorder.Texts;
 
 namespace MeetingRecorder.ViewModels;
 
@@ -23,15 +25,21 @@ public sealed class MainViewModel : INotifyPropertyChanged
         IAudioLevelMeter microphoneLevelMeter,
         IAudioLevelMeter speakerLevelMeter,
         IErrorHandler errorHandler,
+        TranslationService translationService,
         Func<SettingsViewModel, bool> showSettings,
         Func<PostRecordingActionViewModel, bool> showPostRecordingAction)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         _errorHandler    = errorHandler ?? throw new ArgumentNullException(nameof(errorHandler));
+        _translationService = translationService ?? throw new ArgumentNullException(nameof(translationService));
         _showPostRecordingAction = showPostRecordingAction
                                   ?? throw new ArgumentNullException(nameof(showPostRecordingAction));
 
         Settings = _settingsService.Load();
+
+        // Język z konfiguracji jest wczytywany przed zbudowaniem modeli widoków,
+        // żeby wszystkie teksty od razu miały właściwe brzmienie.
+        _translationService.LoadLanguage(Settings.Language);
 
         MicrophoneSource = new AudioSourceViewModel(
             isMicrophone: true,
@@ -58,7 +66,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
             (s, m) => s.SpeakerMute = m);
 
         Mixer     = new AudioMixerViewModel(recordingService, Settings.RoutingMode);
-        SavePanel = new SavePanelViewModel(showSettings, message => ShowError(message), ShowPostRecordingActions);
+        SavePanel = new SavePanelViewModel(
+            showSettings,
+            message => ShowError(message),
+            ShowPostRecordingActions,
+            SetLanguage);
 
         MicrophoneSource.LoadFromSettings(Settings);
         SpeakerSource.LoadFromSettings(Settings);
@@ -74,6 +86,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
 
         RecordingControl = new RecordingControlViewModel(recordingService, CreatePlan, () => SourceCount > 0);
+
+        _translationService.OnChangeTranslations += OnTranslationsChanged;
 
         recordingService.ErrorOccurred   += OnErrorOccurred;
         recordingService.RecordingCompleted += OnRecordingCompleted;
@@ -140,7 +154,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         var options = new List<PostRecordingActionOption>
         {
-            new("Pokaż na dysku", "Otwiera folder z zapisanym plikiem audio.", () => ShowInFolder(filePath))
+            new(
+                ExternalActionsTexts.ShowInFolder.Value,
+                ExternalActionsTexts.ShowInFolderDescription.Value,
+                () => ShowInFolder(filePath))
         };
 
         foreach (var action in SavePanel.ExternalActions)
@@ -151,9 +168,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
             }
 
             var configured = action;
+            var description = string.Format(
+                ExternalActionsTexts.RunProgramDescriptionPar.Value,
+                Path.GetFileName(configured.ExecutablePath));
             options.Add(new PostRecordingActionOption(
                 configured.Label,
-                $"Uruchamia {Path.GetFileName(configured.ExecutablePath)} z plikiem audio.",
+                description,
                 () => RunExternalAction(configured, filePath)));
         }
 
@@ -180,7 +200,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         if (!succeeded)
         {
-            throw new InvalidOperationException(error ?? "Nie udało się wykonać działania.");
+            throw new InvalidOperationException(error ?? ErrorTexts.ActionFailed.Value);
         }
     }
 
@@ -244,7 +264,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            ShowError($"The configuration could not be saved: {ex.Message}");
+            ShowError(string.Format(ErrorTexts.SaveSettingsFailedPar.Value, ex.Message));
         }
     }
 
@@ -255,7 +275,39 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Mixer.ApplyToSettings(Settings);
         SavePanel.ApplyToSettings(Settings);
 
+        Settings.Language = _translationService.CurrentLanguage;
+
         _settingsService.Save(Settings);
+    }
+
+    /// <summary>
+    ///     Changes the language of the interface. The texts of the view models are
+    ///     plain strings, so they have to be refreshed explicitly.
+    /// </summary>
+    public bool SetLanguage(string? language)
+    {
+        var code = TranslationService.Normalize(language);
+        if (string.Equals(Settings.Language, code, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        Settings.Language = code;
+        SavePanel.SetLanguage(code);
+        _translationService.LoadLanguage(code);
+        return true;
+    }
+
+    /// <summary>Refreshes the texts of the view models after a change of the language.</summary>
+    private void OnTranslationsChanged(object? sender, EventArgs e)
+    {
+        RecordingControl.RefreshTranslations();
+        MicrophoneSource.RefreshTranslations();
+        SpeakerSource.RefreshTranslations();
+        Mixer.RefreshTranslations();
+        SavePanel.RefreshTranslations();
+
+        OnPropertyChanged(nameof(SourceCountText));
     }
 
     public void SaveWindowGeometry(WindowPosition position, WindowSize size)
@@ -287,7 +339,19 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public int SourceCount => (MicrophoneSource.HasDevice ? 1 : 0) + (SpeakerSource.HasDevice ? 1 : 0);
 
     /// <summary>Summary of the active sources shown in the footer.</summary>
-    public string SourceCountText => $"{SourceCount} audio source{(SourceCount == 1 ? "" : "s")}";
+    public string SourceCountText
+    {
+        get
+        {
+            var count = SourceCount;
+            var noun = PolishGrammar.NounForm(
+                count,
+                SourceTexts.SourceCountOne.Value,
+                SourceTexts.SourceCountFew.Value,
+                SourceTexts.SourceCountMany.Value);
+            return string.Format(SourceTexts.SourceCountPar.Value, count, noun);
+        }
+    }
 
     public string? ErrorMessage { get; private set; }
 
@@ -297,6 +361,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private readonly ISettingsService _settingsService;
     private readonly IErrorHandler _errorHandler;
+    private readonly TranslationService _translationService;
     private readonly Func<PostRecordingActionViewModel, bool> _showPostRecordingAction;
     private readonly AudioFileActions _fileActions = new();
 }

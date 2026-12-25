@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using MeetingRecorder.Texts;
 using MeetingRecorder.ViewModels;
 using Microsoft.Win32;
 
@@ -24,8 +25,8 @@ public partial class ExternalActionsEditorWindow : Window
 
         var dialog = new OpenFileDialog
         {
-            Title  = "Wybierz plik programu",
-            Filter = "Programy (*.exe)|*.exe|Wszystkie pliki (*.*)|*.*"
+            Title  = ExternalActionsTexts.BrowseExecutableTitle.Value,
+            Filter = ExternalActionsTexts.BrowseExecutableFilter.Value
         };
 
         if (File.Exists(model.SelectedItem.ExecutablePath))

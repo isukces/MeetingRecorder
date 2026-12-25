@@ -36,6 +36,10 @@ public sealed class SettingsService : ISettingsService
         // Referencja do ostatniego nagrania może nie istnieć w starszych plikach.
         settings.LastRecordingFile ??= string.Empty;
 
+        // Starsze konfiguracje nie zawierają wyboru języka, więc brakująca wartość
+        // oznacza język bazowy, czyli polski.
+        settings.Language ??= string.Empty;
+
         return settings;
     }
 

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using MeetingRecorder.Settings;
+using MeetingRecorder.Texts;
 
 namespace MeetingRecorder.Actions;
 
@@ -37,7 +38,7 @@ public static class ExternalActionRunner
 
         if (string.IsNullOrWhiteSpace(audioFilePath))
         {
-            error = "Nie znano ścieżki zapisanego pliku audio.";
+            error = ErrorTexts.UnknownAudioPath.Value;
             return false;
         }
 
@@ -47,13 +48,13 @@ public static class ExternalActionRunner
         var placeholderCount = tokens.Count(token => token == FilePlaceholder);
         if (placeholderCount > 1)
         {
-            error = $"Szablon argumentów może zawierać symbol {FilePlaceholder} tylko raz.";
+            error = ErrorTexts.PlaceholderRepeated.Value;
             return false;
         }
 
         if (placeholderCount == 1 && tokens[0] != FilePlaceholder)
         {
-            error = $"Symbol {FilePlaceholder} musi być pierwszym argumentem szablonu.";
+            error = ErrorTexts.PlaceholderNotFirst.Value;
             return false;
         }
 
@@ -91,13 +92,13 @@ public static class ExternalActionRunner
 
         if (string.IsNullOrWhiteSpace(executablePath))
         {
-            error = "Nie skonfigurowano ścieżki programu zewnętrznego.";
+            error = ErrorTexts.NoExternalPathConfigured.Value;
             return false;
         }
 
         if (!File.Exists(executablePath))
         {
-            error = $"Program zewnętrzny nie istnieje: {executablePath}";
+            error = string.Format(ErrorTexts.ExternalProgramMissingPar.Value, executablePath);
             return false;
         }
 
@@ -123,7 +124,7 @@ public static class ExternalActionRunner
         }
         catch (Exception ex)
         {
-            error = $"Nie udało się uruchomić programu zewnętrznego: {ex.Message}";
+            error = string.Format(ErrorTexts.LaunchExternalFailedPar.Value, ex.Message);
             return false;
         }
     }

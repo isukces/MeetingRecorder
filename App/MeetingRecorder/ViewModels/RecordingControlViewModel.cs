@@ -5,13 +5,14 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using MeetingRecorder.Recording;
+using MeetingRecorder.Texts;
 
 namespace MeetingRecorder.ViewModels;
 
 /// <summary>
 ///     ViewModel for recording lifecycle controls: state, elapsed time, commands.
 /// </summary>
-public sealed class RecordingControlViewModel : INotifyPropertyChanged
+public sealed class RecordingControlViewModel : INotifyPropertyChanged, ITranslationAware
 {
     public RecordingControlViewModel(
         IRecordingService recordingService,
@@ -140,22 +141,29 @@ public sealed class RecordingControlViewModel : INotifyPropertyChanged
     /// <summary>Short state label shown next to the status dot.</summary>
     public string StateLabel => State switch
     {
-        RecordingState.Recording => "RECORDING",
-        RecordingState.Paused => "PAUSED",
-        RecordingState.Stopping => "STOPPING",
-        RecordingState.Error => "ERROR",
-        _ => "IDLE"
+        RecordingState.Recording => RecordingTexts.StateRecording.Value,
+        RecordingState.Paused => RecordingTexts.StatePaused.Value,
+        RecordingState.Stopping => RecordingTexts.StateStopping.Value,
+        RecordingState.Error => RecordingTexts.StateError.Value,
+        _ => RecordingTexts.StateIdle.Value
     };
 
     /// <summary>Longer description of the current state shown in the footer.</summary>
     public string StatusText => State switch
     {
-        RecordingState.Recording => "Recording in progress",
-        RecordingState.Paused => "Recording paused",
-        RecordingState.Stopping => "Finalizing the recording",
-        RecordingState.Error => "The last recording failed",
-        _ => "Ready to record"
+        RecordingState.Recording => RecordingTexts.StatusRecording.Value,
+        RecordingState.Paused => RecordingTexts.StatusPaused.Value,
+        RecordingState.Stopping => RecordingTexts.StatusStopping.Value,
+        RecordingState.Error => RecordingTexts.StatusError.Value,
+        _ => RecordingTexts.StatusIdle.Value
     };
+
+    /// <summary>Announces the change of the language to the bound texts.</summary>
+    public void RefreshTranslations()
+    {
+        OnPropertyChanged(nameof(StateLabel));
+        OnPropertyChanged(nameof(StatusText));
+    }
 
     /// <summary>Color of the status indicator matching the current state.</summary>
     public Brush StatusBrush => FindResource(

@@ -21,6 +21,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="iSukces.Translation" Version="1.26.204.17"/>
         <PackageReference Include="NAudio" Version="3.3.0"/>
         <PackageReference Include="Newtonsoft.Json" Version="13.0.3"/>
     </ItemGroup>
@@ -29,6 +30,10 @@
         <Resource Include="Assets\AppIcon.ico"/>
         <Resource Include="Assets\AppIcon.png"/>
         <Resource Include="Assets\png\AppIcon-*.png"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="Resources\Translations\translation-*.txt"/>
     </ItemGroup>
 
 </Project>

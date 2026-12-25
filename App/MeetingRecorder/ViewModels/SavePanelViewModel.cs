@@ -5,23 +5,26 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using MeetingRecorder.Settings;
+using MeetingRecorder.Texts;
 
 namespace MeetingRecorder.ViewModels;
 
 /// <summary>
 ///     ViewModel for the output panel: output folder, format, file name and folder actions.
 /// </summary>
-public sealed class SavePanelViewModel : INotifyPropertyChanged
+public sealed class SavePanelViewModel : INotifyPropertyChanged, ITranslationAware
 {
     public SavePanelViewModel(
         Func<SettingsViewModel, bool> showSettings,
         Action<string> reportError,
-        Action<string> showPostRecordingAction)
+        Action<string> showPostRecordingAction,
+        Func<string, bool>? applyLanguage = null)
     {
         _showSettings = showSettings ?? throw new ArgumentNullException(nameof(showSettings));
         _reportError  = reportError ?? throw new ArgumentNullException(nameof(reportError));
         _showPostRecordingAction = showPostRecordingAction
                                 ?? throw new ArgumentNullException(nameof(showPostRecordingAction));
+        _applyLanguage = applyLanguage ?? (language => false);
 
         OpenFolderCommand = new RelayCommand(OpenFolder);
         SettingsCommand   = new RelayCommand(OpenSettings, () => CanChange);
@@ -35,7 +38,17 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
         settings.Format       = _format;
         settings.ExternalActions = new List<ExternalAction>(_externalActions);
         settings.LastRecordingFile = _lastRecordingFile;
+        settings.Language = _language;
     }
+
+    /// <summary>Remembers the language shown in the settings dialog.</summary>
+    public void SetLanguage(string? language)
+    {
+        _language = TranslationService.Normalize(language);
+    }
+
+    /// <summary>Code of the language of the interface.</summary>
+    public string Language => _language;
 
     /// <summary>Starts a new file name for the next recording.</summary>
     public void BeginNewRecording()
@@ -64,6 +77,7 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
             ? DefaultPaths.DefaultOutputFolder
             : settings.OutputFolder;
         _format = settings.Format;
+        _language = TranslationService.Normalize(settings.Language);
         _externalActions = new List<ExternalAction>(settings.ExternalActions ?? new List<ExternalAction>());
 
         // Referencja do ostatniego nagrania jest odtwarzana z konfiguracji, więc
@@ -166,7 +180,7 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
 
     private void OpenSettings()
     {
-        var model = new SettingsViewModel(_format, _outputFolder, _externalActions);
+        var model = new SettingsViewModel(_format, _outputFolder, _externalActions, _language);
         if (!_showSettings(model))
         {
             return;
@@ -175,12 +189,21 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
         SetFormat(model.Format);
         SetOutputFolder(model.Folder);
         ExternalActions = model.ExternalActions;
+
+        // Język jest stosowany dopiero po zamknięciu okna, żeby zmiana nie
+        // przeskakiwała w trakcie edycji pozostałych ustawień.
+        if (_applyLanguage(model.Language))
+        {
+            _language = model.Language;
+        }
     }
 
     /// <summary>Updates the channel summary after the routing mode changed.</summary>
     public void SetChannelCount(int channelCount)
     {
-        var label = channelCount == 1 ? "MONO · 1 CH" : "STEREO · 2 CH";
+        var label = channelCount == 1
+            ? MixerTexts.ChannelCountMono.Value
+            : MixerTexts.ChannelCountStereo.Value;
         if (ChannelCountLabel == label)
         {
             return;
@@ -205,8 +228,15 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
 
     /// <summary>Short summary of the configured programs shown in the output panel.</summary>
     public string ExternalActionsSummary => _externalActions.Count == 0
-        ? "Brak programów zewnętrznych"
-        : $"Programy zewnętrzne: {_externalActions.Count}";
+        ? OutputTexts.NoExternalActions.Value
+        : string.Format(OutputTexts.ExternalActionsCountPar.Value, _externalActions.Count);
+
+    /// <summary>Announces the change of the language to the bound texts.</summary>
+    public void RefreshTranslations()
+    {
+        OnPropertyChanged(nameof(ExternalActionsSummary));
+        OnPropertyChanged(nameof(LastRecordingLabel));
+    }
 
     public void SetFormat(RecordingFormat format)
     {
@@ -311,6 +341,11 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
         ? string.Empty
         : Path.GetFileName(_lastRecordingFile);
 
+    /// <summary>Label of the last finished recording with its name.</summary>
+    public string LastRecordingLabel => string.IsNullOrWhiteSpace(LastRecordingName)
+        ? string.Empty
+        : string.Format(OutputTexts.LastRecordingPar.Value, LastRecordingName);
+
     /// <summary>True when a finished recording is available for the external actions.</summary>
     public bool HasLastRecording => !string.IsNullOrWhiteSpace(_lastRecordingFile);
 
@@ -328,8 +363,10 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
     private readonly Func<SettingsViewModel, bool> _showSettings;
     private readonly Action<string> _reportError;
     private readonly Action<string> _showPostRecordingAction;
+    private readonly Func<string, bool> _applyLanguage;
     private readonly RelayCommand _externalActionsCommand;
     private string _lastRecordingFile = string.Empty;
+    private string _language = TranslationService.PolishLanguage;
 
     private string _outputFolder = string.Empty;
     private List<ExternalAction> _externalActions = new();

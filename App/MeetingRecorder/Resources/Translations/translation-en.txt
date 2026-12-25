@@ -1,0 +1,105 @@
+# English translation of the MeetingRecorder interface.
+# Format: key=value
+
+MeetingRecorder.App.WindowTitle=Meeting Recorder
+MeetingRecorder.App.Cancel=Cancel
+MeetingRecorder.App.Save=Save
+MeetingRecorder.App.Dismiss=Dismiss
+
+MeetingRecorder.Recording.Record=●  Record
+MeetingRecorder.Recording.Pause=Ⅱ  Pause
+MeetingRecorder.Recording.Resume=▶  Resume
+MeetingRecorder.Recording.Stop=■  Stop
+MeetingRecorder.Recording.StateIdle=IDLE
+MeetingRecorder.Recording.StateRecording=RECORDING
+MeetingRecorder.Recording.StatePaused=PAUSED
+MeetingRecorder.Recording.StateStopping=STOPPING
+MeetingRecorder.Recording.StateError=ERROR
+MeetingRecorder.Recording.StatusIdle=Ready to record
+MeetingRecorder.Recording.StatusRecording=Recording in progress
+MeetingRecorder.Recording.StatusPaused=Recording paused
+MeetingRecorder.Recording.StatusStopping=Finalizing the recording
+MeetingRecorder.Recording.StatusError=The last recording failed
+
+MeetingRecorder.Mixer.Heading=∑  AUDIO MIXER
+MeetingRecorder.Mixer.Stereo=Stereo · Mic L / System R
+MeetingRecorder.Mixer.Mono=Mono Mix
+MeetingRecorder.Mixer.ChannelLeft=L    Microphone
+MeetingRecorder.Mixer.ChannelRight=R    System Audio
+MeetingRecorder.Mixer.ChannelMono=M    Microphone + System Audio
+MeetingRecorder.Mixer.ChannelCountMono=MONO · 1 CH
+MeetingRecorder.Mixer.ChannelCountStereo=STEREO · 2 CH
+
+MeetingRecorder.Source.Microphone=MICROPHONE
+MeetingRecorder.Source.SystemAudio=SYSTEM AUDIO
+MeetingRecorder.Source.Capture=WASAPI Capture
+MeetingRecorder.Source.Loopback=WASAPI Loopback
+MeetingRecorder.Source.MuteTooltip=Mute recorded signal
+MeetingRecorder.Source.DeviceName=Audio device
+MeetingRecorder.Source.DefaultDevice=DEFAULT
+MeetingRecorder.Source.SignalLevel=SIGNAL LEVEL
+MeetingRecorder.Source.Gain=Gain
+MeetingRecorder.Source.GainName=Recording gain
+MeetingRecorder.Source.SourceCountPar={0} {1}
+MeetingRecorder.Source.SourceCountOne=audio source
+MeetingRecorder.Source.SourceCountFew=audio sources
+MeetingRecorder.Source.SourceCountMany=audio sources
+
+MeetingRecorder.Output.Heading=OUTPUT FILE
+MeetingRecorder.Output.Destination=Recording destination
+MeetingRecorder.Output.OpenFolderTooltip=Open recordings folder
+MeetingRecorder.Output.SettingsTooltip=Recording settings
+MeetingRecorder.Output.ExternalActionsTooltip=External actions for the last recording
+MeetingRecorder.Output.NoExternalActions=No external programs
+MeetingRecorder.Output.ExternalActionsCountPar=External programs: {0}
+MeetingRecorder.Output.LastRecordingPar=Last recording: {0}
+
+MeetingRecorder.Settings.WindowTitle=Recording settings
+MeetingRecorder.Settings.FormatHeading=RECORDING FORMAT
+MeetingRecorder.Settings.FolderHeading=RECORDINGS FOLDER
+MeetingRecorder.Settings.BrowseFolderTooltip=Select folder
+MeetingRecorder.Settings.BrowseFolderTitle=Select recordings folder
+MeetingRecorder.Settings.ExternalActionsHeading=EXTERNAL PROGRAMS
+MeetingRecorder.Settings.EditExternalActions=Edit…
+MeetingRecorder.Settings.EditExternalActionsTooltip=Edit the programs started with the saved audio file
+MeetingRecorder.Settings.SaveSettings=Save settings
+MeetingRecorder.Settings.LanguageHeading=INTERFACE LANGUAGE
+MeetingRecorder.Settings.LanguagePolish=Polski
+MeetingRecorder.Settings.LanguageEnglish=English
+MeetingRecorder.Settings.CreateFolderFailedPar=The output folder could not be created: {0}
+
+MeetingRecorder.ExternalActions.EditorTitle=External programs
+MeetingRecorder.ExternalActions.EditorDescription=The programs on this list can be started with the saved audio file after the recording has been finished.
+MeetingRecorder.ExternalActions.LabelHeading=LABEL
+MeetingRecorder.ExternalActions.ExecutableHeading=PROGRAM FILE
+MeetingRecorder.ExternalActions.ArgumentsHeading=ARGUMENTS
+MeetingRecorder.ExternalActions.ArgumentsHint=The path of the audio file is always passed as the first argument. Use %1 to point to it explicitly, for example: %1 --lang en
+MeetingRecorder.ExternalActions.BrowseExecutableTooltip=Select program file
+MeetingRecorder.ExternalActions.BrowseExecutableTitle=Select program file
+MeetingRecorder.ExternalActions.BrowseExecutableFilter=Programs (*.exe)|*.exe|All files (*.*)|*.*
+MeetingRecorder.ExternalActions.AddProgram=Add program
+MeetingRecorder.ExternalActions.RemoveProgram=Remove
+MeetingRecorder.ExternalActions.PostRecordingTitle=Recording finished
+MeetingRecorder.ExternalActions.PostRecordingHeading=WHAT SHOULD WE DO NEXT?
+MeetingRecorder.ExternalActions.Run=Run
+MeetingRecorder.ExternalActions.ShowInFolder=Show in folder
+MeetingRecorder.ExternalActions.ShowInFolderDescription=Opens the folder with the saved audio file.
+MeetingRecorder.ExternalActions.RunProgramDescriptionPar=Starts {0} with the audio file.
+
+MeetingRecorder.Error.UnknownAudioPath=The path of the saved audio file is unknown.
+MeetingRecorder.Error.UnknownAudioFolder=The folder of the saved audio file is unknown.
+MeetingRecorder.Error.AudioFileMissingPar=The recording file does not exist: {0}
+MeetingRecorder.Error.OpenFolderFailedPar=The folder could not be opened: {0}
+MeetingRecorder.Error.NoExternalActionConfigured=No external action has been configured.
+MeetingRecorder.Error.NoExternalPathConfigured=The path of the external program has not been configured.
+MeetingRecorder.Error.ExternalProgramMissingPar=The external program does not exist: {0}
+MeetingRecorder.Error.LaunchExternalFailedPar=The external program could not be started: {0}
+MeetingRecorder.Error.PlaceholderRepeated=The %1 placeholder may appear in the template only once.
+MeetingRecorder.Error.PlaceholderNotFirst=The %1 placeholder must be the first argument of the template.
+MeetingRecorder.Error.LabelRequired=Enter the label of the program.
+MeetingRecorder.Error.ExecutableRequired=Select the executable file of the program.
+MeetingRecorder.Error.ExecutableMissingPar=The executable file does not exist: {0}
+MeetingRecorder.Error.OutputFolderNotAbsolute=Choose an absolute output folder path.
+MeetingRecorder.Error.OutputFolderInvalidChars=The output folder path contains invalid characters.
+MeetingRecorder.Error.ActionFailed=The action could not be performed.
+MeetingRecorder.Error.SaveSettingsFailedPar=The configuration could not be saved: {0}

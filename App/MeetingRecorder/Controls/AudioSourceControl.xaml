@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:MeetingRecorder.Controls"
-             xmlns:devices="clr-namespace:MeetingRecorder.Audio.Devices">
+             xmlns:devices="clr-namespace:MeetingRecorder.Audio.Devices"
+             xmlns:texts="clr-namespace:MeetingRecorder.Texts">
     <Border Style="{StaticResource AppStyle.Panel}">
         <StackPanel>
             <Grid>
@@ -22,8 +23,8 @@
                               Padding="6"
                               IsChecked="{Binding IsMuted}"
                               IsEnabled="{Binding HasDevice}"
-                              ToolTip="Mute recorded signal"
-                              AutomationProperties.Name="Mute recorded signal">
+                              ToolTip="{Binding MuteTooltip, Source={x:Static texts:TextProvider.Instance}}"
+                              AutomationProperties.Name="{Binding MuteTooltip, Source={x:Static texts:TextProvider.Instance}}">
                     <Grid Width="18" Height="18">
                         <Path Data="{Binding MuteIcon}"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
@@ -48,7 +49,7 @@
                       SelectedItem="{Binding SelectedDevice}"
                       IsEnabled="{Binding CanChangeDevice}"
                       Margin="0,10,0,10"
-                      AutomationProperties.Name="Audio device">
+                      AutomationProperties.Name="{Binding DeviceName, Source={x:Static texts:TextProvider.Instance}}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate DataType="{x:Type devices:AudioDeviceInfo}">
                         <Grid>
@@ -61,7 +62,7 @@
                                        TextTrimming="CharacterEllipsis"
                                        ToolTip="{Binding Name}" />
                             <TextBlock Grid.Column="1"
-                                       Text="DEFAULT"
+                                       Text="{Binding DefaultDevice, Source={x:Static texts:TextProvider.Instance}}"
                                        Margin="8,0,0,0"
                                        VerticalAlignment="Center">
                                 <TextBlock.Style>
@@ -84,7 +85,9 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
             <Grid Margin="0,0,0,5">
-                <TextBlock Text="SIGNAL LEVEL" Style="{StaticResource AppStyle.Secondary}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding SignalLevel, Source={x:Static texts:TextProvider.Instance}}"
+                           Style="{StaticResource AppStyle.Secondary}"
+                           VerticalAlignment="Center" />
                 <TextBlock Text="{Binding LevelText}" Foreground="{Binding LevelBrush}" FontSize="15" HorizontalAlignment="Right" />
             </Grid>
             <controls:AudioLevelMeterView LevelDbfs="{Binding LevelDbfs}" Height="17" />
@@ -102,13 +105,15 @@
                     <ColumnDefinition />
                     <ColumnDefinition Width="43" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Gain" Style="{StaticResource AppStyle.Secondary}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Gain, Source={x:Static texts:TextProvider.Instance}}"
+                           Style="{StaticResource AppStyle.Secondary}"
+                           VerticalAlignment="Center" />
                 <Slider Grid.Column="1"
                         Minimum="0"
                         Maximum="200"
                         Value="{Binding GainPercent}"
                         IsEnabled="{Binding HasDevice}"
-                        AutomationProperties.Name="Recording gain" />
+                        AutomationProperties.Name="{Binding GainName, Source={x:Static texts:TextProvider.Instance}}" />
                 <TextBlock Grid.Column="2"
                            Text="{Binding GainText}"
                            Style="{StaticResource AppStyle.Secondary}"

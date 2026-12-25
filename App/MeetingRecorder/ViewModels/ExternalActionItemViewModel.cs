@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
 using MeetingRecorder.Settings;
+using MeetingRecorder.Texts;
 
 namespace MeetingRecorder.ViewModels;
 
@@ -80,17 +81,17 @@ public sealed class ExternalActionItemViewModel : INotifyPropertyChanged
         {
             if (string.IsNullOrWhiteSpace(Label))
             {
-                return "Podaj etykietę programu.";
+                return ErrorTexts.LabelRequired.Value;
             }
 
             if (string.IsNullOrWhiteSpace(ExecutablePath))
             {
-                return "Wskaż plik wykonywalny programu.";
+                return ErrorTexts.ExecutableRequired.Value;
             }
 
             if (!File.Exists(ExecutablePath))
             {
-                return $"Plik wykonywalny nie istnieje: {ExecutablePath}";
+                return string.Format(ErrorTexts.ExecutableMissingPar.Value, ExecutablePath);
             }
 
             if (!IsTemplateValid(ArgumentsTemplate, out var templateError))
@@ -134,7 +135,7 @@ public sealed class ExternalActionItemViewModel : INotifyPropertyChanged
 
         if (occurrences > 1)
         {
-            error = "Symbol %1 może wystąpić w szablonie tylko raz.";
+            error = ErrorTexts.PlaceholderRepeated.Value;
             return false;
         }
 
@@ -142,7 +143,7 @@ public sealed class ExternalActionItemViewModel : INotifyPropertyChanged
         var prefix = text[..placeholderIndex].Trim();
         if (prefix.Length > 0)
         {
-            error = "Symbol %1 musi być pierwszym argumentem szablonu.";
+            error = ErrorTexts.PlaceholderNotFirst.Value;
             return false;
         }
 

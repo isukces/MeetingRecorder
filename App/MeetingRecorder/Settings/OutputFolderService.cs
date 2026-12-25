@@ -1,4 +1,5 @@
 using System.IO;
+using MeetingRecorder.Texts;
 
 namespace MeetingRecorder.Settings;
 
@@ -45,13 +46,13 @@ public static class OutputFolderService
 
         if (string.IsNullOrWhiteSpace(folder))
         {
-            error = "Choose an absolute output folder path.";
+            error = ErrorTexts.OutputFolderNotAbsolute.Value;
             return false;
         }
 
         if (!Path.IsPathFullyQualified(folder))
         {
-            error = "Choose an absolute output folder path.";
+            error = ErrorTexts.OutputFolderNotAbsolute.Value;
             return false;
         }
 
@@ -68,7 +69,7 @@ public static class OutputFolderService
         var invalidChars = Path.GetInvalidPathChars();
         if (normalized.IndexOfAny(invalidChars) >= 0)
         {
-            error = "The output folder path contains invalid characters.";
+            error = ErrorTexts.OutputFolderInvalidChars.Value;
             return false;
         }
 

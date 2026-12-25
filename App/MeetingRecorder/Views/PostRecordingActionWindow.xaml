@@ -1,7 +1,8 @@
 <Window x:Class="MeetingRecorder.Views.PostRecordingActionWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Nagranie zakończone"
+        xmlns:texts="clr-namespace:MeetingRecorder.Texts"
+        Title="{Binding PostRecordingTitle, Source={x:Static texts:TextProvider.Instance}}"
         Width="520"
         SizeToContent="Height"
         ResizeMode="NoResize"
@@ -11,11 +12,15 @@
         Foreground="{StaticResource AppBrush.TextPrimary}"
         FontFamily="{StaticResource AppFont.Base}">
     <StackPanel Margin="22">
-        <TextBlock Text="Nagranie zakończone" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding PostRecordingTitle, Source={x:Static texts:TextProvider.Instance}}"
+                   FontSize="20"
+                   FontWeight="SemiBold" />
         <TextBlock Style="{StaticResource AppStyle.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0"
                    Text="{Binding FilePath}" />
 
-        <TextBlock Style="{StaticResource AppStyle.Heading}" Margin="0,20,0,8" Text="CO CHCEMY ZROBIĆ DALEJ?" />
+        <TextBlock Style="{StaticResource AppStyle.Heading}"
+                   Margin="0,20,0,8"
+                   Text="{Binding PostRecordingHeading, Source={x:Static texts:TextProvider.Instance}}" />
 
         <ItemsControl ItemsSource="{Binding Options}">
             <ItemsControl.ItemTemplate>
@@ -86,8 +91,14 @@
                    Text="{Binding ErrorMessage}" />
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-            <Button Content="Anuluj" IsCancel="True" Margin="0,0,8,0" Click="Cancel_Click" />
-            <Button Content="Uruchom" IsDefault="True" Click="Run_Click" Background="#304B52"
+            <Button Content="{Binding Cancel, Source={x:Static texts:TextProvider.Instance}}"
+                    IsCancel="True"
+                    Margin="0,0,8,0"
+                    Click="Cancel_Click" />
+            <Button Content="{Binding Run, Source={x:Static texts:TextProvider.Instance}}"
+                    IsDefault="True"
+                    Click="Run_Click"
+                    Background="#304B52"
                     BorderBrush="{StaticResource AppBrush.AccentPrimary}" />
         </StackPanel>
     </StackPanel>

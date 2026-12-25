@@ -43,6 +43,12 @@ public sealed class RecordingSettings
     /// </summary>
     public string LastRecordingFile { get; set; } = string.Empty;
 
+    /// <summary>
+    ///     Language of the interface. The Polish texts are the base ones, so an empty
+    ///     value means the base language.
+    /// </summary>
+    public string Language { get; set; } = string.Empty;
+
     public WindowPosition WindowPosition { get; set; } = WindowPosition.Default;
 
     public WindowSize WindowSize { get; set; } = WindowSize.Default;
