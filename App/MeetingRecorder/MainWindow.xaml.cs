@@ -75,6 +75,20 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
+    ///     Shows the dialog that asks what should happen with the saved audio file.
+    /// </summary>
+    public bool ShowPostRecordingAction(PostRecordingActionViewModel model)
+    {
+        var window = new PostRecordingActionWindow
+        {
+            Owner       = this,
+            DataContext = model
+        };
+
+        return window.ShowDialog() == true;
+    }
+
+    /// <summary>
     ///     Opens the recording settings dialog and applies the accepted values.
     /// </summary>
     public bool ShowSettings(SettingsViewModel model)

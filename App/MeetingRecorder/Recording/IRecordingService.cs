@@ -28,6 +28,13 @@ public interface IRecordingService
     /// <summary>Raised when a recording error occurs.</summary>
     event EventHandler<RecordingError>? ErrorOccurred;
 
+    /// <summary>
+    ///     Raised when the recording has been finished successfully and the audio file
+    ///     has been closed on disk. The event carries the path of the saved file only;
+    ///     the processing of the file is a separate concern of the presentation layer.
+    /// </summary>
+    event EventHandler<RecordingCompletedEventArgs>? RecordingCompleted;
+
     /// <summary>Raised when the state changes.</summary>
     event EventHandler<RecordingStateChangedEventArgs>? StateChanged;
 }

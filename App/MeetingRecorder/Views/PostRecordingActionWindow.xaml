@@ -1,0 +1,94 @@
+<Window x:Class="MeetingRecorder.Views.PostRecordingActionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nagranie zakończone"
+        Width="520"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{StaticResource AppBrush.Window}"
+        Foreground="{StaticResource AppBrush.TextPrimary}"
+        FontFamily="{StaticResource AppFont.Base}">
+    <StackPanel Margin="22">
+        <TextBlock Text="Nagranie zakończone" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Style="{StaticResource AppStyle.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0"
+                   Text="{Binding FilePath}" />
+
+        <TextBlock Style="{StaticResource AppStyle.Heading}" Margin="0,20,0,8" Text="CO CHCEMY ZROBIĆ DALEJ?" />
+
+        <ItemsControl ItemsSource="{Binding Options}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Command="{Binding SelectCommand}"
+                            CommandParameter="{Binding}"
+                            HorizontalContentAlignment="Stretch"
+                            Margin="0,0,0,8"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            FocusVisualStyle="{x:Null}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Surface"
+                                        Background="{StaticResource AppBrush.Inset}"
+                                        BorderBrush="{StaticResource AppBrush.BorderDefault}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="14,12">
+                                    <ContentPresenter HorizontalAlignment="Stretch" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource AppBrush.BorderInteractive}" />
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource AppBrush.AccentPrimary}" />
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter TargetName="Surface" Property="Background" Value="#304B52" />
+                                        <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource AppBrush.AccentPrimary}" />
+                                    </DataTrigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse Width="12" Height="12" Margin="0,0,12,0"
+                                     VerticalAlignment="Top" Stroke="{StaticResource AppBrush.TextSecondary}" StrokeThickness="1.5">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="Transparent" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Fill" Value="{StaticResource AppBrush.AccentPrimary}" />
+                                                <Setter Property="Stroke" Value="{StaticResource AppBrush.AccentPrimary}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Description}" Style="{StaticResource AppStyle.Secondary}"
+                                           TextWrapping="Wrap" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Foreground="{StaticResource AppBrush.StateError}" TextWrapping="Wrap" Margin="0,8,0,0"
+                   Text="{Binding ErrorMessage}" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Anuluj" IsCancel="True" Margin="0,0,8,0" Click="Cancel_Click" />
+            <Button Content="Uruchom" IsDefault="True" Click="Run_Click" Background="#304B52"
+                    BorderBrush="{StaticResource AppBrush.AccentPrimary}" />
+        </StackPanel>
+    </StackPanel>
+</Window>

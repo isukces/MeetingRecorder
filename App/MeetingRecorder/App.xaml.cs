@@ -37,7 +37,8 @@ public partial class App : Application
             microphoneLevelMeter,
             speakerLevelMeter,
             errorHandler,
-            window.ShowSettings);
+            window.ShowSettings,
+            window.ShowPostRecordingAction);
 
         window.SetViewModel(viewModel);
         window.Show();

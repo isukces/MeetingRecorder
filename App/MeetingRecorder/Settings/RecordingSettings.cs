@@ -30,6 +30,19 @@ public sealed class RecordingSettings
     /// <summary>Target bitrate of the MP3 encoder in kbit/s.</summary>
     public int Mp3BitrateKbps { get; set; } = 192;
 
+    /// <summary>
+    ///     External programs that may be started with the saved audio file after the
+    ///     recording has been finished. The list is edited in the settings file only.
+    /// </summary>
+    public List<ExternalAction> ExternalActions { get; set; } = new();
+
+    /// <summary>
+    ///     Full path of the last finished recording. The reference is kept between
+    ///     runs of the program, so the external actions stay available for the file
+    ///     that was recorded in the previous session.
+    /// </summary>
+    public string LastRecordingFile { get; set; } = string.Empty;
+
     public WindowPosition WindowPosition { get; set; } = WindowPosition.Default;
 
     public WindowSize WindowSize { get; set; } = WindowSize.Default;

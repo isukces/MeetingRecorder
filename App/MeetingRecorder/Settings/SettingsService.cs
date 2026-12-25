@@ -29,6 +29,13 @@ public sealed class SettingsService : ISettingsService
         settings.MicrophoneGains ??= new DeviceGainMap();
         settings.SpeakerGains    ??= new DeviceGainMap();
 
+        // Starsze pliki konfiguracji nie zawierają listy akcji zewnętrznych,
+        // więc brakująca kolekcja musi zostać dopisana jako pusta lista.
+        settings.ExternalActions ??= new List<ExternalAction>();
+
+        // Referencja do ostatniego nagrania może nie istnieć w starszych plikach.
+        settings.LastRecordingFile ??= string.Empty;
+
         return settings;
     }
 

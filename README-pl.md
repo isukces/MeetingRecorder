@@ -13,7 +13,7 @@ To wyłącznie rejestrator audio, a nie aplikacja do wideokonferencji:
 - Nie nagrywa obrazu ani ekranu — przechwytuje tylko dźwięk z mikrofonu i/lub wyjścia systemowego.
 - Nie jest komunikatorem: nie wykonuje połączeń, nie dołącza do spotkań i nimi nie steruje, nie przesyła wiadomości.
 - Nie przetwarza nagranego dźwięku — nie usuwa szumów, nie rozdziela głosów uczestników, nie tworzy transkrypcji.
-- Transkrypcja mowy (zamiana na tekst) nie jest jeszcze zaimplementowana. Może pojawić się w przyszłej wersji, ale termin nie jest jeszcze ustalony.
+- Transkrypcja mowy (zamiana na tekst) nie jest jeszcze zaimplementowana. Może pojawić się w przyszłej wersji, ale termin nie jest jeszcze ustalony. Program potrafi jedynie uruchomić wybrane przez Ciebie narzędzie zewnętrzne z nagranym plikiem.
 - Nie obchodzi żadnych zabezpieczeń nagrywanej aplikacji — zapisuje wyłącznie to, co Windows udostępnia przez WASAPI.
 
 Jeżeli Twój komunikator ma wbudowany rejestrator (np. Discord czy Teams), użyj go. MeetingRecorder powstał na potrzeby sytuacji, w których używane narzędzie takiej funkcji nie ma albo wolisz nagrywać niezależnie, w osobnej aplikacji.
@@ -27,7 +27,10 @@ Jeżeli Twój komunikator ma wbudowany rejestrator (np. Discord czy Teams), uży
 - Formaty wyjściowe: **WAV** (PCM 16-bit, 48 kHz, stereo) oraz **MP3** (enkoder Windows Media Foundation, 192 kbit/s).
 - Tryby trasowania: mikrofon w kanale lewym i dźwięk systemowy w prawym albo miks mono z ochroną przed przesterowaniem.
 - Automatyczne nazewnictwo plików: `Meeting_yyyy-MM-dd_HH-mm-ss.<ext>`.
-- Ustawienia (urządzenia, katalog docelowy, format, wzmocnienie, stan wyciszenia, geometria okna) zapisywane jako JSON w `%LocalAppData%\MeetingRecorder\`.
+- Po zakończeniu nagrywania pojawia się okno z pytaniem, co zrobić z zapisanym plikiem: pokazać go w menedżerze plików albo uruchomić skonfigurowany program zewnętrzny ze ścieżką pliku audio.
+- Programy zewnętrzne konfiguruje się w interfejsie (ustawienia nagrywania → **Edytuj…**): przyjazna etykieta, plik wykonywalny i opcjonalne argumenty. Pełna ścieżka pliku audio jest zawsze przekazywana jako pierwszy argument, a symbol `%1` w szablonie argumentów oznacza tę ścieżkę.
+- To samo okno można otworzyć później z panelu pliku wyjściowego, dla ostatniego nagrania.
+- Ustawienia (urządzenia, katalog docelowy, format, wzmocnienie, stan wyciszenia, programy zewnętrzne, geometria okna) zapisywane jako JSON w `%LocalAppData%\MeetingRecorder\`.
 - Nagrywanie strumieniowe do pliku — zużycie pamięci nie rośnie wraz z długością nagrania.
 
 ## Wymagania

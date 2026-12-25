@@ -29,6 +29,12 @@ public sealed class RelayCommand : ICommand
         remove => CommandManager.RequerySuggested -= value;
     }
 
+    /// <summary>Forces the command to ask again whether it can be executed.</summary>
+    public void RaiseCanExecuteChanged()
+    {
+        CommandManager.InvalidateRequerySuggested();
+    }
+
     private readonly Action _execute;
     private readonly Func<bool>? _canExecute;
 }

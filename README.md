@@ -13,7 +13,7 @@ It is only an audio recorder, not a conferencing application:
 - It does not capture video or the screen — only audio from the microphone and/or the system output.
 - It is not a messenger: it does not make calls, does not join or control meetings, and does not exchange messages.
 - It does not add any processing to the audio — no noise removal, no mixing of participants, no transcripts.
-- Transcription (speech-to-text) is not implemented yet. It may be added in a future version, but no release date is planned so far.
+- Transcription (speech-to-text) is not implemented yet. It may be added in a future version, but no release date is planned so far. The program can only start an external tool of your choice with the recorded file.
 - It does not bypass any protection of the recorded application — it records only what Windows exposes through WASAPI.
 
 If you need a built-in recorder, use the one shipped with your conferencing tool (for example Discord or Teams). MeetingRecorder exists for the cases where the tool you use has no such feature, or where you prefer a separate, independent recording.
@@ -27,7 +27,10 @@ If you need a built-in recorder, use the one shipped with your conferencing tool
 - Output formats: **WAV** (PCM 16-bit, 48 kHz, stereo) and **MP3** (Windows Media Foundation encoder, 192 kbit/s).
 - Routing modes: microphone in the left channel and system audio in the right channel, or a mixed mono track with clipping protection.
 - Automatic file naming: `Meeting_yyyy-MM-dd_HH-mm-ss.<ext>`.
-- Settings (devices, output folder, format, gain, mute state, window geometry) persisted as JSON in `%LocalAppData%\MeetingRecorder\`.
+- After a recording is finished, a dialog asks what to do with the saved file: show it in the file manager or start a configured external program with the audio file path.
+- External programs are managed in the interface (recording settings → **Edit…**) — a friendly label, the executable file and optional arguments. The full path of the audio file is always passed as the first argument; `%1` in the argument template stands for that path.
+- The same dialog can be opened later from the output panel, for the last recording.
+- Settings (devices, output folder, format, gain, mute state, external programs, window geometry) persisted as JSON in `%LocalAppData%\MeetingRecorder\`.
 - Recordings are streamed to disk — memory usage does not grow with recording length.
 
 ## Requirements

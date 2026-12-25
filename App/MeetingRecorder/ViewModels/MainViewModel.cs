@@ -1,6 +1,8 @@
 using System.ComponentModel;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
+using MeetingRecorder.Actions;
 using MeetingRecorder.Audio;
 using MeetingRecorder.Audio.Devices;
 using MeetingRecorder.Errors;
@@ -21,10 +23,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
         IAudioLevelMeter microphoneLevelMeter,
         IAudioLevelMeter speakerLevelMeter,
         IErrorHandler errorHandler,
-        Func<SettingsViewModel, bool> showSettings)
+        Func<SettingsViewModel, bool> showSettings,
+        Func<PostRecordingActionViewModel, bool> showPostRecordingAction)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         _errorHandler    = errorHandler ?? throw new ArgumentNullException(nameof(errorHandler));
+        _showPostRecordingAction = showPostRecordingAction
+                                  ?? throw new ArgumentNullException(nameof(showPostRecordingAction));
 
         Settings = _settingsService.Load();
 
@@ -53,7 +58,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             (s, m) => s.SpeakerMute = m);
 
         Mixer     = new AudioMixerViewModel(recordingService, Settings.RoutingMode);
-        SavePanel = new SavePanelViewModel(showSettings, message => ShowError(message));
+        SavePanel = new SavePanelViewModel(showSettings, message => ShowError(message), ShowPostRecordingActions);
 
         MicrophoneSource.LoadFromSettings(Settings);
         SpeakerSource.LoadFromSettings(Settings);
@@ -71,6 +76,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         RecordingControl = new RecordingControlViewModel(recordingService, CreatePlan, () => SourceCount > 0);
 
         recordingService.ErrorOccurred   += OnErrorOccurred;
+        recordingService.RecordingCompleted += OnRecordingCompleted;
         RecordingControl.PropertyChanged += OnRecordingControlChanged;
         Mixer.PropertyChanged            += OnMixerChanged;
         MicrophoneSource.PropertyChanged += OnSourceChanged;
@@ -114,6 +120,68 @@ public sealed class MainViewModel : INotifyPropertyChanged
             Mp3BitrateKbps      = Settings.Mp3BitrateKbps,
             SampleRate          = 48_000
         };
+    }
+
+    /// <summary>
+    ///     Offers the actions that may be performed on the saved audio file. The list of
+    ///     external programs comes from the configuration read at startup.
+    /// </summary>
+    private void OnRecordingCompleted(object? sender, RecordingCompletedEventArgs e)
+    {
+        // Zapamiętany plik pozwala uruchomić te same działania jeszcze raz
+        // z panelu pliku wyjściowego, także po ponownym uruchomieniu programu.
+        SavePanel.SetLastRecordingFile(e.FilePath);
+        PersistSettings();
+        ShowPostRecordingActions(e.FilePath);
+    }
+
+    /// <summary>Shows the window with the actions available for the given audio file.</summary>
+    private void ShowPostRecordingActions(string filePath)
+    {
+        var options = new List<PostRecordingActionOption>
+        {
+            new("Pokaż na dysku", "Otwiera folder z zapisanym plikiem audio.", () => ShowInFolder(filePath))
+        };
+
+        foreach (var action in SavePanel.ExternalActions)
+        {
+            if (string.IsNullOrWhiteSpace(action.Label))
+            {
+                continue;
+            }
+
+            var configured = action;
+            options.Add(new PostRecordingActionOption(
+                configured.Label,
+                $"Uruchamia {Path.GetFileName(configured.ExecutablePath)} z plikiem audio.",
+                () => RunExternalAction(configured, filePath)));
+        }
+
+        var model = new PostRecordingActionViewModel(filePath, options);
+        _showPostRecordingAction(model);
+    }
+
+    /// <summary>Opens the folder with the saved audio file.</summary>
+    private void ShowInFolder(string filePath)
+    {
+        var succeeded = _fileActions.TryShowInFolder(filePath, out var error);
+        ThrowOnError(succeeded, error);
+    }
+
+    /// <summary>Starts the configured external program with the saved audio file.</summary>
+    private void RunExternalAction(ExternalAction action, string filePath)
+    {
+        var succeeded = _fileActions.TryRunExternalAction(action, filePath, out var error);
+        ThrowOnError(succeeded, error);
+    }
+
+    /// <summary>Reports a failed file action as an exception, so the dialog can show the reason.</summary>
+    private static void ThrowOnError(bool succeeded, string? error)
+    {
+        if (!succeeded)
+        {
+            throw new InvalidOperationException(error ?? "Nie udało się wykonać działania.");
+        }
     }
 
     private void OnErrorOccurred(object? sender, RecordingError error)
@@ -229,4 +297,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private readonly ISettingsService _settingsService;
     private readonly IErrorHandler _errorHandler;
+    private readonly Func<PostRecordingActionViewModel, bool> _showPostRecordingAction;
+    private readonly AudioFileActions _fileActions = new();
 }

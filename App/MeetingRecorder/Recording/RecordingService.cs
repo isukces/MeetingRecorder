@@ -231,8 +231,19 @@ public sealed class RecordingService : IRecordingService, IDisposable
             return false;
         }
 
+        // Ścieżka pliku jest przekazywana dalej jako zdarzenie. Warstwa nagrywania nie
+        // uruchamia żadnych aplikacji zewnętrznych; decyzja o dalszych krokach należy
+        // do warstwy prezentacji.
+        var completedPath = _recordingPlan?.FilePath;
+
         _stateMachine.TryFinishStop();
         _recordingPlan = null;
+
+        if (!string.IsNullOrWhiteSpace(completedPath))
+        {
+            RecordingCompleted?.Invoke(this, new RecordingCompletedEventArgs(completedPath));
+        }
+
         return true;
     }
 
@@ -254,6 +265,9 @@ public sealed class RecordingService : IRecordingService, IDisposable
     public event EventHandler<RecordingStateChangedEventArgs>? StateChanged;
 
     public event EventHandler<RecordingError>? ErrorOccurred;
+
+    /// <summary>Raised after the audio file has been closed successfully.</summary>
+    public event EventHandler<RecordingCompletedEventArgs>? RecordingCompleted;
 
     private const int BlockFrames = 1024;
     private const int PumpIntervalMs = 5;

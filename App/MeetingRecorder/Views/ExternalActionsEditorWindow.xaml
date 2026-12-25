@@ -1,0 +1,81 @@
+<Window x:Class="MeetingRecorder.Views.ExternalActionsEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Programy zewnętrzne"
+        Width="620"
+        Height="520"
+        MinWidth="520"
+        MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{StaticResource AppBrush.Window}"
+        Foreground="{StaticResource AppBrush.TextPrimary}"
+        FontFamily="{StaticResource AppFont.Base}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Programy zewnętrzne" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Grid.Row="1" Style="{StaticResource AppStyle.Secondary}" TextWrapping="Wrap" Margin="0,6,0,14"
+                   Text="Programy z tej listy można uruchomić z zapisanym plikiem audio po zakończeniu nagrywania." />
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+
+            <ListBox ItemsSource="{Binding Items}"
+                     SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding ExecutablePath}" Style="{StaticResource AppStyle.Secondary}"
+                                       TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel Grid.Column="2" IsEnabled="{Binding HasSelection}">
+                <TextBlock Style="{StaticResource AppStyle.Heading}" Text="ETYKIETA" />
+                <TextBox Text="{Binding SelectedItem.Label, UpdateSourceTrigger=PropertyChanged}" Margin="0,6,0,0" />
+
+                <TextBlock Style="{StaticResource AppStyle.Heading}" Text="PLIK PROGRAMU" Margin="0,14,0,0" />
+                <DockPanel Margin="0,6,0,0">
+                    <Button DockPanel.Dock="Right" Content="…" Click="BrowseExecutable_Click" Margin="6,0,0,0"
+                            ToolTip="Wybierz plik programu" />
+                    <TextBox Text="{Binding SelectedItem.ExecutablePath, UpdateSourceTrigger=PropertyChanged}" />
+                </DockPanel>
+
+                <TextBlock Style="{StaticResource AppStyle.Heading}" Text="ARGUMENTY" Margin="0,14,0,0" />
+                <TextBox Text="{Binding SelectedItem.ArgumentsTemplate, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Style="{StaticResource AppStyle.Secondary}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="Ścieżka pliku audio jest zawsze przekazywana jako pierwszy argument. Użyj %1, aby wskazać ją jawnie, na przykład: %1 --lang pl" />
+
+                <TextBlock Foreground="{StaticResource AppBrush.StateError}" TextWrapping="Wrap" Margin="0,10,0,0"
+                           Text="{Binding SelectedItem.ValidationMessage}" />
+                <TextBlock Foreground="{StaticResource AppBrush.StateError}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="{Binding ValidationMessage}" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,14,0,0">
+            <Button Content="Dodaj program" Command="{Binding AddCommand}" Margin="0,0,8,0" />
+            <Button Content="Usuń" Command="{Binding RemoveCommand}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Anuluj" IsCancel="True" Margin="0,0,8,0" />
+            <Button Content="Zapisz" IsDefault="True" Click="Save_Click" Background="#304B52"
+                    BorderBrush="{StaticResource AppBrush.AccentPrimary}" />
+        </StackPanel>
+    </Grid>
+</Window>

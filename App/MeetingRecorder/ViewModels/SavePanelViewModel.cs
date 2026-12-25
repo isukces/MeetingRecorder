@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using MeetingRecorder.Settings;
@@ -12,19 +13,28 @@ namespace MeetingRecorder.ViewModels;
 /// </summary>
 public sealed class SavePanelViewModel : INotifyPropertyChanged
 {
-    public SavePanelViewModel(Func<SettingsViewModel, bool> showSettings, Action<string> reportError)
+    public SavePanelViewModel(
+        Func<SettingsViewModel, bool> showSettings,
+        Action<string> reportError,
+        Action<string> showPostRecordingAction)
     {
         _showSettings = showSettings ?? throw new ArgumentNullException(nameof(showSettings));
         _reportError  = reportError ?? throw new ArgumentNullException(nameof(reportError));
+        _showPostRecordingAction = showPostRecordingAction
+                                ?? throw new ArgumentNullException(nameof(showPostRecordingAction));
 
         OpenFolderCommand = new RelayCommand(OpenFolder);
         SettingsCommand   = new RelayCommand(OpenSettings, () => CanChange);
+
+        _externalActionsCommand = new RelayCommand(OpenExternalActions, () => HasLastRecording);
     }
 
     public void ApplyToSettings(RecordingSettings settings)
     {
         settings.OutputFolder = _outputFolder;
         settings.Format       = _format;
+        settings.ExternalActions = new List<ExternalAction>(_externalActions);
+        settings.LastRecordingFile = _lastRecordingFile;
     }
 
     /// <summary>Starts a new file name for the next recording.</summary>
@@ -35,22 +45,94 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(FullPath));
     }
 
+    /// <summary>
+    ///     Remembers the file of the last finished recording, so the external actions
+    ///     can be started again later without recording a new file.
+    /// </summary>
+    public void SetLastRecordingFile(string filePath)
+    {
+        _lastRecordingFile = filePath;
+        OnPropertyChanged(nameof(LastRecordingFile));
+        OnPropertyChanged(nameof(LastRecordingName));
+        OnPropertyChanged(nameof(HasLastRecording));
+        _externalActionsCommand.RaiseCanExecuteChanged();
+    }
+
     public void LoadFromSettings(RecordingSettings settings)
     {
         _outputFolder = string.IsNullOrWhiteSpace(settings.OutputFolder)
             ? DefaultPaths.DefaultOutputFolder
             : settings.OutputFolder;
         _format = settings.Format;
+        _externalActions = new List<ExternalAction>(settings.ExternalActions ?? new List<ExternalAction>());
+
+        // Referencja do ostatniego nagrania jest odtwarzana z konfiguracji, więc
+        // przycisk akcji zewnętrznych działa już po uruchomieniu programu.
+        _lastRecordingFile = settings.LastRecordingFile ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(_lastRecordingFile))
+        {
+            // Konfiguracja sprzed dodania referencji nie zawiera ścieżki, więc
+            // ostatnie nagranie jest szukane w folderze nagrań.
+            _lastRecordingFile = FindLatestRecording(_outputFolder);
+        }
+
         OnPropertyChanged(nameof(OutputFolder));
         OnPropertyChanged(nameof(Format));
         OnPropertyChanged(nameof(FormatLabel));
         OnPropertyChanged(nameof(FileName));
         OnPropertyChanged(nameof(FullPath));
+        OnPropertyChanged(nameof(LastRecordingFile));
+        OnPropertyChanged(nameof(LastRecordingName));
+        OnPropertyChanged(nameof(HasLastRecording));
+        _externalActionsCommand.RaiseCanExecuteChanged();
+    }
+
+    /// <summary>
+    ///     Finds the newest recording in the given folder. The search is used when the
+    ///     configuration does not contain the reference to the last recording.
+    /// </summary>
+    private static string FindLatestRecording(string folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+        {
+            return string.Empty;
+        }
+
+        try
+        {
+            var latest = new DirectoryInfo(folder)
+                .GetFiles("Meeting_*.*")
+                .Where(file => file.Extension is ".wav" or ".mp3")
+                .OrderByDescending(file => file.LastWriteTimeUtc)
+                .FirstOrDefault();
+
+            return latest?.FullName ?? string.Empty;
+        }
+        catch (IOException)
+        {
+            return string.Empty;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return string.Empty;
+        }
     }
 
     private void OnPropertyChanged([CallerMemberName] string? name = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
+    /// <summary>Opens the window with the actions available for the last recording.</summary>
+    private void OpenExternalActions()
+    {
+        if (!HasLastRecording)
+        {
+            return;
+        }
+
+        _showPostRecordingAction(_lastRecordingFile);
     }
 
     private void OpenFolder()
@@ -84,7 +166,7 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
 
     private void OpenSettings()
     {
-        var model = new SettingsViewModel(_format, _outputFolder);
+        var model = new SettingsViewModel(_format, _outputFolder, _externalActions);
         if (!_showSettings(model))
         {
             return;
@@ -92,6 +174,7 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
 
         SetFormat(model.Format);
         SetOutputFolder(model.Folder);
+        ExternalActions = model.ExternalActions;
     }
 
     /// <summary>Updates the channel summary after the routing mode changed.</summary>
@@ -107,6 +190,23 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(ChannelCountLabel));
         OnPropertyChanged(nameof(FormatLabel));
     }
+
+    /// <summary>External programs offered after the recording has been finished.</summary>
+    public List<ExternalAction> ExternalActions
+    {
+        get => _externalActions;
+        set
+        {
+            _externalActions = value ?? new List<ExternalAction>();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ExternalActionsSummary));
+        }
+    }
+
+    /// <summary>Short summary of the configured programs shown in the output panel.</summary>
+    public string ExternalActionsSummary => _externalActions.Count == 0
+        ? "Brak programów zewnętrznych"
+        : $"Programy zewnętrzne: {_externalActions.Count}";
 
     public void SetFormat(RecordingFormat format)
     {
@@ -203,9 +303,23 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Full path of the last finished recording, empty when there is none.</summary>
+    public string LastRecordingFile => _lastRecordingFile;
+
+    /// <summary>Name of the last finished recording shown in the output panel.</summary>
+    public string LastRecordingName => string.IsNullOrWhiteSpace(_lastRecordingFile)
+        ? string.Empty
+        : Path.GetFileName(_lastRecordingFile);
+
+    /// <summary>True when a finished recording is available for the external actions.</summary>
+    public bool HasLastRecording => !string.IsNullOrWhiteSpace(_lastRecordingFile);
+
     public ICommand OpenFolderCommand { get; }
 
     public ICommand SettingsCommand { get; }
+
+    /// <summary>Opens the window with the actions available for the last recording.</summary>
+    public ICommand ExternalActionsCommand => _externalActionsCommand;
 
     private string Extension => _format == RecordingFormat.Mp3 ? "mp3" : "wav";
 
@@ -213,8 +327,12 @@ public sealed class SavePanelViewModel : INotifyPropertyChanged
 
     private readonly Func<SettingsViewModel, bool> _showSettings;
     private readonly Action<string> _reportError;
+    private readonly Action<string> _showPostRecordingAction;
+    private readonly RelayCommand _externalActionsCommand;
+    private string _lastRecordingFile = string.Empty;
 
     private string _outputFolder = string.Empty;
+    private List<ExternalAction> _externalActions = new();
     private RecordingFormat _format = RecordingFormat.Wav;
     private DateTime _recordingStarted = DateTime.Now;
     private bool _canChange = true;
