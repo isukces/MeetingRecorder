@@ -14,7 +14,7 @@
         <Authors>Internet Sukces Piotr Stęclik</Authors>
         <Company>Internet Sukces Piotr Stęclik</Company>
         <ProjectGuid>{8F5BA1A1-62E6-43CB-87E2-7E16C17C55B7}</ProjectGuid>
-        <Version>1.26.1130.1</Version>
+        <Version>1.26.1225.1</Version>
         <AssemblyName>MeetingRecorder</AssemblyName>
         <RootNamespace>MeetingRecorder</RootNamespace>
         <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
