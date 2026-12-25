@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using MeetingRecorder.Audio;
 using MeetingRecorder.Audio.Sources;
 
@@ -88,10 +89,12 @@ public sealed class AudioCaptureService : IAudioCaptureService, IDisposable
         _systemAudio = systemAudio;
         _router.SetSources(microphone, systemAudio);
         IsCapturing = true;
+        Trace.WriteLine($"AudioCaptureService.Start: capturing={IsCapturing}");
     }
 
     public void Stop()
     {
+        Trace.WriteLine($"AudioCaptureService.Stop: capturing={IsCapturing}");
         IsCapturing = false;
 
         var microphone = _microphone;

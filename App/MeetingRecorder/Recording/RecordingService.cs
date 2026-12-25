@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using MeetingRecorder.Errors;
 using MeetingRecorder.Settings;
 
@@ -49,10 +50,14 @@ public sealed class RecordingService : IRecordingService, IDisposable
     {
         if (!_stateMachine.TryPause())
         {
+            Trace.WriteLine($"RecordingService.Pause rejected: state={State}");
             return false;
         }
 
+        Trace.WriteLine($"RecordingService.Pause: state={State}, pumpRunning={_pumpRunning}; stopping pump and capture");
+        StopPump();
         _captureService.Stop();
+        Trace.WriteLine($"RecordingService.Pause: capture stopped, pumpRunning={_pumpRunning}");
         return true;
     }
 
@@ -98,15 +103,21 @@ public sealed class RecordingService : IRecordingService, IDisposable
     {
         if (!_stateMachine.TryResume())
         {
+            Trace.WriteLine($"RecordingService.Resume rejected: state={State}");
             return false;
         }
 
+        Trace.WriteLine($"RecordingService.Resume: state={State}, pumpRunning={_pumpRunning}; starting capture and pump");
         try
         {
+            _captureService.Start(_recordingPlan ?? throw new InvalidOperationException("Missing recording plan."));
             StartPump();
+            Trace.WriteLine($"RecordingService.Resume: pumpRunning={_pumpRunning}");
         }
         catch (Exception ex)
         {
+            Trace.WriteLine($"RecordingService.Resume failed: {ex}");
+            _captureService.Stop();
             _stateMachine.TryFail();
             ErrorOccurred?.Invoke(this, new RecordingError(RecordingErrorCode.WasapiError, ex.Message, ex));
             return false;
@@ -140,6 +151,7 @@ public sealed class RecordingService : IRecordingService, IDisposable
 
             _captureService.Start(plan);
             StartPump();
+            _recordingPlan = plan;
         }
         catch (Exception ex)
         {
@@ -159,6 +171,7 @@ public sealed class RecordingService : IRecordingService, IDisposable
         {
             if (_pumpRunning)
             {
+                Trace.WriteLine("RecordingService.StartPump: pump already running; no action");
                 return;
             }
 
@@ -219,6 +232,7 @@ public sealed class RecordingService : IRecordingService, IDisposable
         }
 
         _stateMachine.TryFinishStop();
+        _recordingPlan = null;
         return true;
     }
 
@@ -252,4 +266,5 @@ public sealed class RecordingService : IRecordingService, IDisposable
     private Thread? _pumpThread;
     private volatile bool _pumpRunning;
     private int _channelCount = 2;
+    private RecordingPlan? _recordingPlan;
 }
